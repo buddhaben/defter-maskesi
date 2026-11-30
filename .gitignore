@@ -1,0 +1,24 @@
+# Yalnızca uygulama kaynakları ve dağıtım bağımlılıkları izlenir.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/LICENSE.md
+!/build.ps1
+!/Workspace.xaml
+!/TaxLabs.png
+!/TaxLabs.ico
+!/Ledger.cs
+!/Export.cs
+!/Vault.cs
+!/Studio.cs
+!/ExcelLayout.cs
+!/WordLayout.cs
+!/PdfLayout.cs
+!/HelpCenter.cs
+!/Documents.cs
+!/LocalPdf.cs
+!/vendor/
+!/vendor/pdfium.dll
+!/vendor/PDFium-licenses/
+!/vendor/PDFium-licenses/*

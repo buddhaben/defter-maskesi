@@ -1,0 +1,91 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Defter Maskesi by TaxLabs" Width="1160" Height="790" MinWidth="820" MinHeight="590" WindowStartupLocation="CenterScreen"
+  FontFamily="Segoe UI" FontSize="14" Foreground="#1C3337" Background="#F4F6F4" AllowDrop="True" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#183D3D"/><Setter Property="BorderBrush" Value="#B9CAC5"/>
+      <Setter Property="Padding" Value="15,7"/><Setter Property="MinHeight" Value="35"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Face" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#41A08D"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".45"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#008773"/><Setter TargetName="Face" Property="BorderThickness" Value="2"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#116656"/><Setter Property="BorderBrush" Value="#116656"/><Setter Property="Foreground" Value="White"/></Style>
+    <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Foreground" Value="#E6F2EC"/><Setter Property="BorderBrush" Value="#345050"/><Setter Property="Background" Value="#243F40"/><Style.Triggers><Trigger Property="Tag" Value="active"><Setter Property="Background" Value="#DEF0E5"/><Setter Property="Foreground" Value="#153F38"/><Setter Property="BorderBrush" Value="#DEF0E5"/></Trigger></Style.Triggers></Style>
+    <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D8E1DC"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/></Style>
+    <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#506762"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style x:Key="Label" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="16"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Padding" Value="9"/><Setter Property="BorderBrush" Value="#B9CAC5"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/><Setter Property="AcceptsReturn" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style TargetType="DataGrid"><Setter Property="Background" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="RowBackground" Value="White"/><Setter Property="AlternatingRowBackground" Value="#F6F9F7"/><Setter Property="HorizontalGridLinesBrush" Value="#DDE7E1"/><Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/><Setter Property="CanUserSortColumns" Value="False"/><Setter Property="HeadersVisibility" Value="Column"/><Setter Property="RowHeight" Value="33"/><Setter Property="ColumnHeaderHeight" Value="34"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#E6EDE8"/><Setter Property="Foreground" Value="#23453E"/><Setter Property="Padding" Value="7,0"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderThickness" Value="0"/></Style>
+  </Window.Resources>
+  <Grid x:Name="Root" Background="#F4F6F4"><Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="#193937" Padding="26,0"><DockPanel LastChildFill="False">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="43" Height="43" CornerRadius="7" Background="White" Padding="3">
+        <Image x:Name="BrandLogo" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="TaxLabs logosu"/></Border>
+        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center"><TextBlock Text="Defter Maskesi" Foreground="White" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="by TaxLabs" FontSize="12" Foreground="#CBE3D8"/></StackPanel></StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="NavMask" Content="Dosya maskele" Style="{StaticResource Nav}" Margin="0,0,6,0"/><Button x:Name="NavReport" Content="Rapor çözümle" Style="{StaticResource Nav}"/><Button x:Name="Help" Content="Hakkında ve yardım" Style="{StaticResource Nav}" Margin="6,0,0,0"/>
+      </StackPanel>
+    </DockPanel></Border>
+    <Border Grid.Row="1" Background="#E7EEE8" Padding="28,6"><StackPanel Orientation="Horizontal">
+      <TextBlock Text="Açık çalışmalar" VerticalAlignment="Center" Margin="0,0,9,0"/><ComboBox x:Name="Pages" Width="245" VerticalContentAlignment="Center" AutomationProperties.Name="Açık çalışmalar"/>
+      <Button x:Name="NewPage" Content="+ Yeni çalışma" Margin="8,0,0,0" ToolTip="Ayrı bir belge açın (Ctrl+N)"/>
+      <Button x:Name="ClosePage" Content="Çalışmayı kapat" Margin="6,0,0,0"/>
+    </StackPanel></Border>
+    <Grid Grid.Row="2" Margin="28,10,28,10"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <StackPanel Margin="0,0,0,14"><TextBlock x:Name="Title" FontSize="29" FontWeight="SemiBold"/><TextBlock x:Name="Subtitle" Style="{StaticResource Hint}" Margin="1,3,0,0"/></StackPanel>
+      <Border Style="{StaticResource Card}" Grid.Row="1" Padding="15,10" Margin="0,0,0,13"><DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="NewVault" Content="Yeni kasa" Margin="0,0,6,0"/><Button x:Name="OpenVault" Content="Kasa aç"/></StackPanel>
+        <Border DockPanel.Dock="Left" Width="35" Height="35" Background="#E7F2E9" CornerRadius="8" VerticalAlignment="Center" Margin="0,0,12,0"><Path Stroke="#2F6F57" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M2,9 L16,9 16,19 2,19 Z M5,9 L5,6 C5,0 13,0 13,6 L13,9 M9,13 L9,16"/></Border>
+        <StackPanel VerticalAlignment="Center"><TextBlock x:Name="VaultTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="VaultHint" Style="{StaticResource Hint}"/></StackPanel>
+      </DockPanel></Border>
+      <Grid Grid.Row="2">
+        <Border x:Name="Empty" Style="{StaticResource Card}">
+          <Grid Margin="18"><Rectangle RadiusX="9" RadiusY="9" Stroke="#A1BBAA" StrokeDashArray="4 4" Fill="#F8FBF8"/>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Border Background="#E0EEE4" Width="58" Height="58" CornerRadius="14" HorizontalAlignment="Center"><Path Data="M2,1 L17,1 24,8 24,29 2,29 Z M17,1 L17,9 24,9 M7,15 L18,15 M7,20 L16,20" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#32705A" StrokeThickness="1.7"/></Border>
+              <TextBlock Text="Dosyanızı buraya sürükleyin" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+              <TextBlock Text="Excel (.xlsx), Word (.docx), metin içeren PDF, TXT veya Markdown" Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
+              <Button x:Name="PickFirst" Content="Bilgisayardan dosya seç" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,17,0,0"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border x:Name="Editor" Style="{StaticResource Card}" Padding="14" Visibility="Collapsed">
+          <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <DockPanel Margin="1,0,0,9"><Button DockPanel.Dock="Right" x:Name="PickAgain" Content="Dosya değiştir"/>
+              <StackPanel VerticalAlignment="Center"><TextBlock x:Name="FileName" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="FileInfo" Style="{StaticResource Hint}"/></StackPanel></DockPanel>
+            <StackPanel x:Name="SheetBar" Grid.Row="1" Margin="0,0,0,7">
+              <DockPanel LastChildFill="False"><TextBlock Text="Sayfa" VerticalAlignment="Center" Margin="0,0,7,0"/><ComboBox x:Name="SheetPick" MinWidth="115" MaxWidth="210" VerticalContentAlignment="Center" Padding="6,3"/>
+                <Button x:Name="SettingsButton" Content="Sayfa ayarları" Margin="7,0,0,0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="RulesButton" Content="Sütun kuralları"/><Button x:Name="PreviewButton" Content="Çıktı önizlemesi" Margin="5,0,0,0"/></StackPanel>
+              </DockPanel>
+              <WrapPanel x:Name="Settings" Visibility="Collapsed" Margin="0,7,0,0"><TextBlock Text="Tablo türü" VerticalAlignment="Center"/><ComboBox x:Name="Kind" MinWidth="100" Margin="6,0,15,0"/>
+                <TextBlock Text="Başlık satırı" VerticalAlignment="Center"/><TextBox x:Name="Header" Width="50" Padding="5,2" AcceptsReturn="False" Margin="5,0" ToolTip="Başlık yoksa 0 girin. Üstte kalan satırlar atlanır."/><Button x:Name="ApplyHeader" Content="Uygula" Padding="8,3" MinHeight="27"/>
+                <CheckBox x:Name="Include" Content="Sayfayı aktar" VerticalAlignment="Center" Margin="18,0,0,0"/></WrapPanel>
+            </StackPanel>
+            <Grid Grid.Row="2" x:Name="ExcelPane"><DataGrid x:Name="RuleGrid" AutoGenerateColumns="False"/><DataGrid x:Name="PreviewGrid" Visibility="Collapsed" IsReadOnly="True" AutoGenerateColumns="False"/></Grid>
+            <Grid Grid.Row="2" x:Name="DocumentPane" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <DockPanel><TextBlock DockPanel.Dock="Top" Text="Kaynak metin" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0"><Button x:Name="Mark" Content="Seçili ifadeyi maskele"/><Button x:Name="Undo" Content="Geri al" Margin="5,0,0,0"/></StackPanel>
+                <TextBox x:Name="Source" IsReadOnly="True" IsReadOnlyCaretVisible="True" AutomationProperties.Name="Kaynak belge metni"/></DockPanel>
+              <DockPanel Grid.Column="2"><TextBlock Text="Paylaşılacak metin" DockPanel.Dock="Top" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                <TextBox x:Name="Masked" IsReadOnly="True" Background="#F3F8F4" AutomationProperties.Name="Maskeli önizleme"/></DockPanel>
+            </Grid>
+            <DockPanel Grid.Row="3" Margin="0,11,0,0"><Button x:Name="Export" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Maskeli kopyayı kaydet"/>
+              <TextBlock x:Name="EditorHint" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0"/></DockPanel>
+          </Grid>
+        </Border>
+        <Border x:Name="Report" Visibility="Collapsed" Style="{StaticResource Card}" Padding="15">
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <TextBlock Text="Yapay zekâdan gelen rapor" Style="{StaticResource Label}" Margin="0,0,0,7"/><TextBlock Grid.Column="2" Text="Çözümlenmiş rapor" Style="{StaticResource Label}" Margin="0,0,0,7"/>
+            <Grid Grid.Row="1"><TextBox x:Name="Input" AutomationProperties.Name="Yapay zekâdan gelen rapor"/><TextBlock x:Name="Placeholder" IsHitTestVisible="False" Margin="13" Style="{StaticResource Hint}" Text="Rapor metnini buraya yapıştırın veya dosya açın."/></Grid>
+            <Grid Grid.Row="1" Grid.Column="2"><TextBox x:Name="Output" IsReadOnly="True" Background="#F3F8F4" AutomationProperties.Name="Çözümlenmiş rapor"/><TextBlock x:Name="OutputHint" Margin="13" IsHitTestVisible="False" Style="{StaticResource Hint}" Text="Kasa ile eşleşen kodların karşılıkları burada görünür."/></Grid>
+            <WrapPanel Grid.Row="2" Margin="0,10,0,0"><Button x:Name="LoadReport" Content="Rapor dosyası aç"/><Button x:Name="Reveal" Content="Kodları çözümle" Style="{StaticResource Primary}" Margin="6,0,0,0"/></WrapPanel>
+            <WrapPanel Grid.Row="2" Grid.Column="2" Margin="0,10,0,0"><Button x:Name="Copy" Content="Kopyala"/><Button x:Name="SaveReport" Content="Raporu kaydet" Margin="6,0,0,0"/></WrapPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="3" Background="#E7EEE8" Padding="27,7"><DockPanel><ProgressBar x:Name="Progress" DockPanel.Dock="Right" IsIndeterminate="True" Width="80" Height="5" Visibility="Collapsed"/><TextBlock x:Name="Status" Foreground="#36554B" TextWrapping="Wrap" FontSize="12"/></DockPanel></Border>
+  </Grid>
+</Window>
