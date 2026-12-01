@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly:AssemblyProduct("Defter Maskesi by TaxLabs")]
 [assembly:AssemblyTitle("Defter Maskesi")]
 [assembly:AssemblyCompany("TaxLabs")]
-[assembly:AssemblyVersion("2.3.0.0")]
-[assembly:AssemblyFileVersion("2.3.0.0")]
+[assembly:AssemblyVersion("2.3.1.0")]
+[assembly:AssemblyFileVersion("2.3.1.0")]
 // csc bu bilgiyi kendiliğinden eklemez. Eksik olduğunda .NET, 4.0 uyumluluk kipinde çalışır ve
 // güncelleme denetimi GitHub'a TLS 1.0 ile bağlanmaya çalışıp reddedilir.
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]

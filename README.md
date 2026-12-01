@@ -6,7 +6,7 @@ TaxLabs: [aligntally.com](https://aligntally.com)
 
 ## Windows için indir
 
-[Son sürümün Windows ZIP paketini indir](https://github.com/buddhaben/defter-maskesi/releases/latest/download/DefterMaskesi-TaxLabs-Windows.zip), klasöre çıkar ve içindeki `DefterMaskesi.exe` dosyasını çalıştır. Uygulamada güncelleme bildirimlerini kullanmak için **Hakkında ve yardım** bölümündeki yayın deposuna `buddhaben/defter-maskesi` yaz.
+[Son sürümün Windows ZIP paketini indir](https://github.com/buddhaben/defter-maskesi/releases/latest/download/DefterMaskesi-TaxLabs-Windows.zip), klasöre çıkar ve içindeki `DefterMaskesi.exe` dosyasını çalıştır. Yeni sürümlerden haberdar olmak için **Hakkında ve yardım** bölümünde **Uygulama açıldığında güncellemeleri denetle** kutusunu işaretleyip **Ayarları kaydet**'e bas; yayın deposu hazır gelir.
 
 ## Derleme
 
@@ -43,7 +43,7 @@ Kasa ve gerçek belgeler yerelde kalır. Kaynak kodunu paylaşırken kasa dosyal
 
 ## Hakkında ve güncellemeler
 
-**Hakkında ve yardım** içinde kısa kullanım kılavuzu ile güncelleme ayarları bulunur. Yayıncının herkese açık GitHub depo adresini girin. İsteğe bağlı açılış denetimi veya **Şimdi denetle** düğmesi GitHub Releases üzerindeki son kararlı sürümü sorgular. Sürüm etiketini `v2.2.1` gibi verin. Yeni bir GitHub Release yayımlandığında sürüm sayfası kullanıcıya sunulur. Denetim, muhasebe belgelerini veya kasayı göndermez.
+**Hakkında ve yardım** içinde kısa kullanım kılavuzu ile güncelleme ayarları bulunur. Yayın deposu `buddhaben/defter-maskesi` olarak hazır gelir; kendi derlemenizi dağıtıyorsanız kendi herkese açık GitHub deponuzla değiştirin. Açılış denetimi siz işaretlemedikçe kapalıdır, yani uygulama kendiliğinden internete bağlanmaz. İsteğe bağlı açılış denetimi veya **Şimdi denetle** düğmesi GitHub Releases üzerindeki son kararlı sürümü sorgular. Sürüm etiketini `v2.2.1` gibi verin. Yeni bir GitHub Release yayımlandığında sürüm sayfası kullanıcıya sunulur. Denetim, muhasebe belgelerini veya kasayı göndermez.
 
 ## Lisans
 
