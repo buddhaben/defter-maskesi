@@ -5,6 +5,12 @@
 !/LICENSE
 !/LICENSE.md
 !/build.ps1
+!/test.ps1
+!/tests/
+!/tests/Tests.cs
+!/.github/
+!/.github/workflows/
+!/.github/workflows/build.yml
 !/Workspace.xaml
 !/TaxLabs.png
 !/TaxLabs.ico

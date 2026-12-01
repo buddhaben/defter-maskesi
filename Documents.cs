@@ -27,18 +27,43 @@ internal sealed class MaskedText {
 }
 internal sealed partial class Masks {
     sealed class Hit {public int Start,End;public string Kind;}
+    // Sırasıyla: Türk IBAN'ı, e-posta, 0 veya +90 ile başlayan cep/sabit/0850 telefonu, parantezli alan kodlu telefon,
+    // 10-26 haneli bitişik sayı (VKN, TCKN, MERSİS, kart, hesap numarası). Sayılarda sağlama basamağı bilerek
+    // denetlenmez: yanlış yazılmış bir kimlik numarasının açıkta kalması, fazladan bir sayının maskelenmesinden kötüdür.
     static readonly Regex identifiers=new Regex(
-        @"(?<id>(?<![A-Za-z0-9])TR(?:[ \t-]*[0-9]){24}(?![0-9])|(?<![\p{L}0-9._%+\-])[\p{L}0-9._%+\-]+@[\p{L}0-9.-]+\.[\p{L}]{2,}|(?<!\d)(?:\+90[ \t-]*|0)[( ]*5\d{2}[) \t-]*\d{3}[ \t-]*\d{2}[ \t-]*\d{2}(?!\d)|(?<![A-Za-z0-9])[0-9]{10,11}(?![A-Za-z0-9]))",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        @"(?<id>(?<![A-Za-z0-9])TR(?:[ \t-]*[0-9]){24}(?![0-9])"+
+        @"|(?<![\p{L}0-9._%+\-])[\p{L}0-9._%+\-]+@[\p{L}0-9.-]+\.[\p{L}]{2,}"+
+        @"|(?<!\d)(?:\+90[ \t-]*|0)[( ]*[2-58]\d{2}[) \t-]*\d{3}[ \t-]*\d{2}[ \t-]*\d{2}(?!\d)"+
+        @"|(?<![\d(])\([2-58]\d{2}\)[ \t-]*\d{3}[ \t-]*\d{2}[ \t-]*\d{2}(?!\d)"+
+        @"|(?<![A-Za-z0-9])[0-9]{10,26}(?![A-Za-z0-9]))",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+    // Büyük/küçük harf farkını giderir ve uzunluğu korur. i, İ, I, ı tek harfe iner; böylece "Işık", "IŞIK" ve "ışık" eşleşir.
+    internal static string Fold(string s) {
+        char[] a=s.ToCharArray();
+        for(int i=0;i<a.Length;i++) a[i]=a[i]=='İ' || a[i]=='ı'?'I':Char.ToUpperInvariant(a[i]);
+        return new string(a);
+    }
+    // İfade bir kelimenin ortasından başlayamaz ("Ali", "Maliyet" içinde aranmaz) ama ek alabilir ("Ali'nin", "Tekstilin").
+    // Kelimeler arasındaki boşluk satır sonu da olabilir; PDF'te alt satıra bölünen adlar da yakalanır.
+    static Regex Finder(string phrase) {
+        string[] words=Fold(phrase).Split((char[])null,StringSplitOptions.RemoveEmptyEntries);
+        if(words.Length==0) return null;
+        string start=Char.IsLetterOrDigit(words[0][0])?@"(?<![\p{L}\p{N}])":"";
+        return new Regex(start+String.Join(@"\s+",words.Select(Regex.Escape)),RegexOptions.CultureInvariant);
+    }
     public string MaskDocument(string source,IEnumerable<string> phrases,out int count) {
         var plan=Plan(source,phrases);count=plan.Spans.Count;return plan.Slice(0,source.Length);
     }
+    internal static string Summary(MaskedText plan) {
+        var names=new Dictionary<string,string>{{"KIMLIK","kimlik/iletişim"},{"TARAF","ad/unvan"},{"METIN","karma"}};
+        return String.Join(", ",plan.Spans.GroupBy(s=>s.Code.Substring(0,s.Code.IndexOf('-'))).Select(g=>g.Count()+" "+(names.ContainsKey(g.Key)?names[g.Key]:g.Key)));
+    }
     internal MaskedText Plan(string source,IEnumerable<string> phrases) {
         var hits=identifiers.Matches(source).Cast<Match>().Select(m=>new Hit{Start=m.Index,End=m.Index+m.Length,Kind="KIMLIK"}).ToList();
-        foreach(string phrase in phrases.Where(s=>s.Length>0)) {
-            int pos=0;
-            while((pos=source.IndexOf(phrase,pos,StringComparison.OrdinalIgnoreCase))>=0){
-                hits.Add(new Hit{Start=pos,End=pos+phrase.Length,Kind="TARAF"});pos+=phrase.Length;
-            }
+        string folded=Fold(source);
+        foreach(string phrase in phrases) {
+            Regex finder=Finder(phrase);
+            if(finder==null) continue;
+            foreach(Match m in finder.Matches(folded)) hits.Add(new Hit{Start=m.Index,End=m.Index+m.Length,Kind="TARAF"});
         }
         var merged=new List<Hit>();
         foreach(var hit in hits.OrderBy(h=>h.Start).ThenByDescending(h=>h.End)) {
@@ -46,7 +71,11 @@ internal sealed partial class Masks {
             if(last==null || hit.Start>=last.End) merged.Add(hit);
             else if(hit.End>last.End) {last.End=hit.End;last.Kind="METIN";}
         }
-        return new MaskedText(source,merged.Select(hit=>new MaskSpan{Start=hit.Start,End=hit.End,Code=Token(hit.Kind,source.Substring(hit.Start,hit.End-hit.Start))}).ToList());
+        // Satıra bölünmüş bir ad kasaya tek satır olarak yazılır; yoksa çözümlenen her raporda satır sonuyla geri gelir.
+        return new MaskedText(source,merged.Select(hit=>{
+            string text=source.Substring(hit.Start,hit.End-hit.Start);
+            return new MaskSpan{Start=hit.Start,End=hit.End,Code=Token(hit.Kind,hit.Kind=="TARAF"?spaces.Replace(text," "):text)};
+        }).ToList());
     }
 }
 internal static class DocumentOutput {

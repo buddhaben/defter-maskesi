@@ -51,7 +51,10 @@ internal sealed class HelpCenter {
         try{
             var version=await Latest(project);
             if(owner.IsVisible && autoCheck && repo==project && version>current && MessageBox.Show(owner,"Defter Maskesi "+version.ToString(3)+" yayımlandı. Sürüm sayfası açılsın mı?","Güncelleme var",MessageBoxButton.YesNo,MessageBoxImage.Information)==MessageBoxResult.Yes)OpenRelease(project);
-        }catch(WebException){}catch(IOException){}catch(InvalidOperationException){}catch(ArgumentException){}catch(System.ComponentModel.Win32Exception){}
+        }catch(Exception){
+            // Açılış denetimi isteğe bağlıdır. Ağ hatası, taşınmış depo ya da sayısal olmayan sürüm etiketi
+            // uygulamanın açılmasını engellememelidir; ayrıntı "Şimdi denetle" ile görülebilir.
+        }
     }
     static TextBlock Text(string s,double size=14){return new TextBlock{Text=s,FontSize=size,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,6)};}
     public void Show(){
@@ -64,7 +67,8 @@ internal sealed class HelpCenter {
         panel.Children.Add(Text("1. Bir firma kasası oluşturun veya mevcut kasayı açın. Eşleştirmeler bu Windows hesabına bağlıdır."));
         panel.Children.Add(Text("2. Dosyanızı açın. Excel’de sütun kurallarını, Word ve PDF’de metin önizlemesini inceleyin. Gereken kişi ve firma adlarını seçip maskeleyin."));
         panel.Children.Add(Text("3. Maskeli kopyayı kaydedin ve paylaşmadan önce kontrol edin. Kaynak biçiminde kayıt, desteklenen düzen öğelerini korur. Yeni bir belge için + Yeni çalışma düğmesini kullanın."));
-        panel.Children.Add(Text("4. Rapor çözümle ekranına yanıtı yapıştırın veya dosyayı seçin. Kodların yanıt içinde aynen yer alması gerekir."));
+        panel.Children.Add(Text("4. Rapor çözümle ekranına yanıtı yapıştırın veya dosyayı seçin. Kodların yanıt içinde yer alması gerekir; küçük harfe çevrilmiş ya da ek almış kodlar da çözülür."));
+        panel.Children.Add(Text("5. Kasa bu Windows hesabına bağlıdır. Bilgisayar değişirse ya da Windows yeniden kurulursa raporları çözebilmek için Yedekle düğmesiyle parolalı yedek alın ve güvenli bir yerde saklayın."));
         panel.Children.Add(Text("Sürüm bildirimleri",18));
         panel.Children.Add(Text("Yayıncının herkese açık GitHub deposunu girin. Denetim yalnızca sürüm bilgisini sorgular."));
         var box=new TextBox{Text=repo,Padding=new Thickness(5),ToolTip="Örnek: sahip/depo"};panel.Children.Add(box);
