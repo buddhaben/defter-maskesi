@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly:AssemblyProduct("Defter Maskesi by TaxLabs")]
 [assembly:AssemblyTitle("Defter Maskesi")]
 [assembly:AssemblyCompany("TaxLabs")]
-[assembly:AssemblyVersion("2.3.1.0")]
-[assembly:AssemblyFileVersion("2.3.1.0")]
+[assembly:AssemblyVersion("2.4.0.0")]
+[assembly:AssemblyFileVersion("2.4.0.0")]
 // csc bu bilgiyi kendiliğinden eklemez. Eksik olduğunda .NET, 4.0 uyumluluk kipinde çalışır ve
 // güncelleme denetimi GitHub'a TLS 1.0 ile bağlanmaya çalışıp reddedilir.
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
@@ -70,13 +70,13 @@ internal sealed class RuleItem : INotifyPropertyChanged {
     public string Preview {get{return Format(vault,column.ExampleCell,Rule);}}
     public static string Format(Masks v,Value cell,string rule){
         if(cell==null)return "";if(v==null)return "Kasa seçin";
-        try{var val=v.Apply(cell,rule);return val==null?"":val.Raw;}catch(InvalidDataException){return "Formülü hesaplatın";}
+        try{var val=Book.Shared(v,cell,rule);return val==null?"":val.Raw;}catch(InvalidDataException){return "Formülü hesaplatın";}
     }
     public event PropertyChangedEventHandler PropertyChanged;
     void Notify(string key){if(PropertyChanged!=null)PropertyChanged(this,new PropertyChangedEventArgs(key));}
 }
 internal sealed class Studio : IDisposable {
-    const string Inputs="Desteklenen dosyalar|*.xlsx;*.docx;*.pdf;*.txt;*.md|Excel (*.xlsx)|*.xlsx|Word (*.docx)|*.docx|PDF (*.pdf)|*.pdf|Metin (*.txt, *.md)|*.txt;*.md";
+    const string Inputs="Desteklenen dosyalar|*.xlsx;*.csv;*.docx;*.pdf;*.txt;*.md|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Word (*.docx)|*.docx|PDF (*.pdf)|*.pdf|Metin (*.txt, *.md)|*.txt;*.md";
     const string Vaults="Firma kasası (*.kasa)|*.kasa";
     const string Backups="Parolalı kasa yedeği (*.kasayedek)|*.kasayedek";
     const string Outputs="Metin belgesi (*.txt)|*.txt|Word belgesi (*.docx)|*.docx|PDF belgesi (*.pdf)|*.pdf";
@@ -314,7 +314,8 @@ internal sealed class Studio : IDisposable {
     void OpenDialog(bool report){string p=OpenPath(Inputs,report?"Yapay zekâ raporunu aç":"Maskelenecek belgeyi aç");if(p!=null)Open(p,report);}
     void Open(string path,bool report){
         if(report){Run("Rapor okunuyor…",()=>Reports.Read(path),s=>{Box("Input").Text=s;if(vault!=null)Reveal();});return;}
-        if(String.Equals(Path.GetExtension(path),".xlsx",StringComparison.OrdinalIgnoreCase)){Run("Excel sayfaları okunuyor…",()=>new Book(path),b=>SetBook(b,path));return;}
+        string kind=Path.GetExtension(path).ToLowerInvariant();
+        if(kind==".xlsx" || kind==".csv"){Run(kind==".csv"?"CSV tablosu okunuyor…":"Excel sayfaları okunuyor…",()=>new Book(path),b=>SetBook(b,path));return;}
         Run("Belge metni okunuyor…",()=>Reports.Read(path),s=>SetDocument(s,path));
     }
     void ClearSource(){
@@ -384,9 +385,10 @@ internal sealed class Studio : IDisposable {
     void Export(){
         if(book==null){SaveText(Box("Masked").Text,true);return;}
         Grid("RuleGrid").CommitEdit(DataGridEditingUnit.Cell,true);Grid("RuleGrid").CommitEdit(DataGridEditingUnit.Row,true);
-        var target=PickOutput("Excel çalışma kitabı (*.xlsx)|*.xlsx","Maskeli Excel kopyasını kaydet","Maskeli",1);
+        // CSV kaynağı varsayılan olarak yine CSV kaydedilir; istenirse Excel seçilebilir.
+        var target=book.IsCsv?PickOutput("CSV dosyası (*.csv)|*.csv|Excel çalışma kitabı (*.xlsx)|*.xlsx","Maskeli tabloyu kaydet","Maskeli",1):PickOutput("Excel çalışma kitabı (*.xlsx)|*.xlsx","Maskeli Excel kopyasını kaydet","Maskeli",1);
         int rows=0;
-        if(target!=null)Run("Excel ve kasa kaydediliyor…",()=>target.Write(p=>rows=book.Export(p,vault,true)),p=>Status(rows.ToString("N0")+" satır kaydedildi."+book.AmountNotice+"  ·  "+p));
+        if(target!=null)Run("Maskeli kopya ve kasa kaydediliyor…",()=>target.Write(p=>rows=book.Export(p,vault,true)),p=>Status(rows.ToString("N0")+" satır kaydedildi."+book.AmountNotice+"  ·  "+p));
     }
     void Reveal(){
         int ok,unknown;var result=vault.Reveal(Box("Input").Text,out ok,out unknown);

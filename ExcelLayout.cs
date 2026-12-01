@@ -53,6 +53,9 @@ internal sealed partial class Book {
     }
     static readonly HashSet<string> PublicTitles=new HashSet<string>(new[]{"YEVMİYE DEFTERİ","MİZAN","BİLANÇO","GELİR TABLOSU","MUAVİN","DEFTERİ KEBİR","HESAP PLANI","TOPLAM","FİŞ AÇIKLAMA","DÖNEM","TARİH ARALIĞI","TL","TRY","USD","EUR"},StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"),true));
     static bool FixedTitle(Value v){return v.Type=="s" && PublicTitles.Contains(v.Raw.Trim().TrimEnd(':').TrimEnd());}
+    // Veri satırındaki bir hücrenin paylaşılacak hali. Önizleme ve kayıt aynı yoldan geçer:
+    // hesap sütunundaki "TOPLAM" gibi genel satır başlıkları kodlanmaz.
+    internal static Value Shared(Masks vault,Value cell,string rule){return rule==Rules.Account && FixedTitle(cell)?cell:vault.Apply(cell,rule);}
     int LayoutSheet(XmlWriter w,Sheet sh,Masks vault,Dictionary<int,Column> columns,List<string> locations,ref int masked){
         int rows=0;
         w.WriteStartElement("worksheet",Main);

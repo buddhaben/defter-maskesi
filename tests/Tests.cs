@@ -138,6 +138,82 @@ internal static class Tests {
             Check(dump.Contains("<v>25000</v>") && dump.Contains("KASA") && dump.Contains(">100<") && dump.Contains("120.ALT-"),"tutar, standart kalem ve ana hesap korunmalı");
         }
     }
+    static List<string[]> CsvCells(Book b){
+        return b.Rows(b.Sheets[0]).Select(r=>Enumerable.Range(1,b.Sheets[0].Used.Max).Select(i=>r.Cells.ContainsKey(i)?r.Cells[i].Raw:"").ToArray()).ToList();
+    }
+    static void Csv(Masks vault){
+        Section("CSV: noktalı virgül, Windows-1254, başlık üstünde firma satırı");
+        string src=Temp("mizan.csv");
+        File.WriteAllText(src,
+            "ABC TEKSTİL SANAYİ A.Ş.;;;;\r\n2025 MİZAN;;;;\r\n\r\n"+
+            "Hesap Kodu;Hesap Adı;Borç;Alacak;Vergi No\r\n"+
+            "100;KASA;1.500,50;0,00;\r\n"+
+            "120.01.001;AHMET YILMAZ;25.000,00;0,00;1234567890\r\n"+
+            "320.01.002;\"XYZ GIDA; LTD. ŞTİ.\";0,00;1.250,00;\r\n"+
+            "TOPLAM;;26.500,50;1.250,00;\r\n",Encoding.GetEncoding(1254));
+        string[] secrets={"ABC TEKST","AHMET","YILMAZ","XYZ","1234567890","MİZAN"};
+        using(var b=new Book(src)){
+            Sheet sh=b.Sheets[0];
+            Check(b.IsCsv && b.Delimiter==';' && b.Sheets.Count==1,"noktalı virgül tanınmalı");
+            Check(sh.Header==4 && sh.Columns.Count==5,"başlık 4. satırda, beş sütun olmalı: "+sh.Header+"/"+sh.Columns.Count);
+            Check(sh.Columns[1].Title=="Hesap adı" && sh.Columns[2].Rule==Rules.Amount && sh.Columns[4].Rule==Rules.Id,"Türkçe başlıklar 1254 kodlamasıyla okunup tanınmalı");
+            Check(sh.Kind=="Mizan","dosya adından tablo türü bulunmalı");
+            Check(CsvCells(b)[6][1]=="XYZ GIDA; LTD. ŞTİ.","tırnak içindeki ayraç alanı bölmemeli");
+            Check(RuleItem.Format(vault,new Value("TOPLAM","s"),Rules.Account)=="TOPLAM" && RuleItem.Format(vault,new Value("120.01.001","s"),Rules.Account).StartsWith("120.ALT-"),"önizleme kayıtla aynı sonucu göstermeli");
+            foreach(string ext in new[]{".csv",".xlsx"}){
+                string dst=Temp("maskeli_mizan"+ext);
+                Check(b.Export(dst,vault,true)==4,ext+": dört veri satırı aktarılmalı");
+                string dump=ext==".csv"?File.ReadAllText(dst,Encoding.UTF8):DumpZip(dst);
+                Absent(dump,"CSV kaynağı "+ext,secrets);
+                Check(dump.Contains("1.500,50") && dump.Contains("KASA") && dump.Contains("120.ALT-") && dump.Contains("TOPLAM"),ext+": tutar, standart kalem ve ana hesap korunmalı");
+                if(ext!=".csv")continue;
+                Check(File.ReadAllBytes(dst).Take(3).SequenceEqual(new byte[]{0xEF,0xBB,0xBF}),"CSV çıktısı BOM'lu UTF-8 olmalı");
+                string[] lines=dump.Split(new[]{"\r\n"},StringSplitOptions.RemoveEmptyEntries);
+                Check(lines.Length==5 && lines[0]=="Hesap kodu;Hesap adı;Borç;Alacak;Kimlik numarası","CSV çıktısının başlığı: "+lines[0]);
+                Check(lines.All(l=>l.Split(';').Length==5),"her satırda beş alan olmalı");
+                int ok,miss;
+                Check(Masks.Fold(vault.Reveal(lines[2],out ok,out miss))=="120.01.001;AHMET YILMAZ;25.000,00;0,00;1234567890" && miss==0,"maskeli satır çözülmeli: "+vault.Reveal(lines[2],out ok,out miss));
+                using(var again=new Book(dst))Check(again.Sheets[0].Header==1 && again.Sheets[0].Columns.Count==5,"maskeli CSV yeniden açılabilmeli");
+            }
+        }
+
+        Section("CSV: virgül, UTF-8, tırnak ve satır sonu");
+        src=Temp("yevmiye.csv");
+        File.WriteAllText(src,
+            "Hesap Kodu,Hesap Adı,Açıklama,Borç\r\n"+
+            "120.01.001,\"Deniz \"\"Yıldız\"\" İnşaat\",\"birinci satır\nikinci satır\",\"1.250,00\"\r\n"+
+            "100,KASA,,\"300,00\"\r\n",new UTF8Encoding(true));
+        using(var b=new Book(src)){
+            var cells=CsvCells(b);
+            Check(b.Delimiter==',' && cells.Count==3,"virgül tanınmalı, tırnak içindeki satır sonu kaydı bölmemeli: "+cells.Count);
+            Check(cells[1][1]=="Deniz \"Yıldız\" İnşaat" && cells[1][2]=="birinci satır\nikinci satır" && cells[1][3]=="1.250,00","çift tırnak ve tırnaklı tutar doğru okunmalı");
+            Check(cells[0][0]=="Hesap Kodu","BOM başlığa karışmamalı");
+            string dst=Temp("maskeli_yevmiye.csv");b.Export(dst,vault,true);
+            string dump=File.ReadAllText(dst,Encoding.UTF8);
+            Absent(dump,"virgüllü CSV","Deniz","Yıldız","birinci satır");
+            Check(dump.Contains("\"1.250,00\"")==false && dump.Contains(";1.250,00"),"tutar noktalı virgüllü çıktıda tırnaksız yazılmalı");
+        }
+
+        Section("CSV: sekme, sep= satırı ve hatalı dosyalar");
+        src=Temp("sekme.csv");
+        File.WriteAllText(src,"Hesap Kodu\tHesap Adı\tBorç\r\n100\tKASA\t10,00\r\n",new UTF8Encoding(false));
+        using(var b=new Book(src))Check(b.Delimiter=='\t' && b.Sheets[0].Columns.Count==3,"sekme tanınmalı");
+        src=Temp("ipucu.csv");
+        File.WriteAllText(src,"sep=|\r\nHesap Kodu|Hesap Adı|Borç\r\n100|KASA|10,00\r\n",new UTF8Encoding(false));
+        using(var b=new Book(src))Check(b.Delimiter=='|' && b.Sheets[0].Header==1 && b.Sheets[0].Columns.Count==3,"sep= satırı ayraç olarak kullanılmalı ve veri sayılmamalı");
+        src=Temp("tek.csv");
+        File.WriteAllText(src,"Ahmet Yılmaz\r\nMehmet Kaya\r\n",new UTF8Encoding(false));
+        using(var b=new Book(src)){
+            string dst=Temp("maskeli_tek.csv");b.Export(dst,vault,true);
+            Absent(File.ReadAllText(dst,Encoding.UTF8),"başlıksız CSV","Ahmet","Mehmet");
+        }
+        src=Temp("bos.csv");File.WriteAllText(src,"\r\n\r\n");
+        Check(Throws<InvalidDataException>(()=>{using(var b=new Book(src)){}}),"boş CSV reddedilmeli");
+        src=Temp("tirnak.csv");File.WriteAllText(src,"Hesap Adı;Borç\r\n\"kapanmayan"+new string('x',1100000));
+        Check(Throws<InvalidDataException>(()=>{using(var b=new Book(src)){}}),"kapanmayan tırnak anlaşılır hatayla durmalı");
+        Check(Reports.Read(Temp2("rapor.csv","TARAF;1\r\n")).StartsWith("TARAF;1"),"CSV rapor olarak metin gibi okunmalı");
+    }
+    static string Temp2(string name,string content){string p=Temp(name);File.WriteAllText(p,content,new UTF8Encoding(false));return p;}
     static void Files(){
         Section("Word ve PDF gidiş-dönüş");
         using(var vault=new Masks(Temp("belge.kasa"),true)){
@@ -254,7 +330,7 @@ internal static class Tests {
         Console.OutputEncoding=new UTF8Encoding(false);
         dir=Path.GetFullPath(args.Length>0 && !args[0].StartsWith("--")?args[0]:"test-work");
         Directory.CreateDirectory(dir);
-        using(var vault=new Masks(Temp("test.kasa"),true)){Documents(vault);Codes(vault);Excel(vault);}
+        using(var vault=new Masks(Temp("test.kasa"),true)){Documents(vault);Codes(vault);Excel(vault);Csv(vault);}
         Files();Vault();Updates(args.Contains("--ag"));Window();
         Console.WriteLine();
         Console.WriteLine(failed==0?"TAMAM: "+passed+" denetim geçti.":"BAŞARISIZ: "+failed+" denetim kaldı, "+passed+" geçti.");

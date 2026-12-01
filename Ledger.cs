@@ -190,6 +190,7 @@ internal sealed partial class Book : IDisposable {
         FilePath=Path.GetFullPath(path);
         try {
             source=new FileStream(FilePath,FileMode.Open,FileAccess.Read,FileShare.Read);
+            if(String.Equals(Path.GetExtension(FilePath),".csv",StringComparison.OrdinalIgnoreCase)) { OpenCsv();return; }
             zip=new ZipArchive(source,ZipArchiveMode.Read);
             XElement rootRel=Root("_rels/.rels").Elements().FirstOrDefault(e=>((string)e.Attribute("Type")??"").EndsWith("/officeDocument"));
             if(rootRel==null) throw new InvalidDataException("Çalışma kitabı bulunamadı.");
@@ -221,29 +222,35 @@ internal sealed partial class Book : IDisposable {
                         for(int col=start;col<=end;col++)sh.HiddenColumns.Add(col);
                     }
                 }
-                foreach(Row row in Rows(sh)) {
-                    if(row.Cells.Count==0) continue;
-                    sh.Used.UnionWith(row.Cells.Keys);
-                    sh.LastRow=row.Index;
-                    if(sh.Sample.Count<120) sh.Sample.Add(row);
-                }
-                if(sh.Used.Count==0) { Skipped++; continue; }
-                int best=0,header=0;
-                foreach(Row row in sh.Sample) {
-                    int score=row.Cells.Values.Count(v=>v.Type=="s" && !Regex.IsMatch(v.Raw,@"^\s*[0-9]") && Rules.Lookup(v.Raw)!=null);
-                    if(score>best) { best=score;header=row.Index; }
-                }
-                foreach(string kind in Sheet.Kinds.Skip(1)) if(Rules.Key(sh.Name).Contains(Rules.Key(kind))) {sh.Kind=kind;break;}
-                sh.Configure(header,sh.Sample); Sheets.Add(sh);
+                if(!Inspect(sh)) Skipped++;
             }
             if(Sheets.Count==0) throw new InvalidDataException("Veri içeren görünür çalışma sayfası bulunamadı.");
         } catch { Dispose(); throw; }
+    }
+    // Sayfayı bir kez tarar: dolu sütunları, son satırı ve başlık satırını bulur. Boş sayfada false döner.
+    bool Inspect(Sheet sh) {
+        foreach(Row row in Rows(sh)) {
+            if(row.Cells.Count==0) continue;
+            sh.Used.UnionWith(row.Cells.Keys);
+            sh.LastRow=row.Index;
+            if(sh.Sample.Count<120) sh.Sample.Add(row);
+        }
+        if(sh.Used.Count==0) return false;
+        int best=0,header=0;
+        foreach(Row row in sh.Sample) {
+            int score=row.Cells.Values.Count(v=>v.Type=="s" && !Regex.IsMatch(v.Raw,@"^\s*[0-9]") && Rules.Lookup(v.Raw)!=null);
+            if(score>best) { best=score;header=row.Index; }
+        }
+        foreach(string kind in Sheet.Kinds.Skip(1)) if(Rules.Key(sh.Name).Contains(Rules.Key(kind))) {sh.Kind=kind;break;}
+        sh.Configure(header,sh.Sample); Sheets.Add(sh);
+        return true;
     }
     public void ChangeHeader(Sheet sh,int header) {
         if(sh.Sample.Count>0 && header<sh.Sample[sh.Sample.Count-1].Index) sh.Configure(header,sh.Sample);
         else sh.Configure(header,Rows(sh).Where(r=>r.Index>=header && r.Cells.Count>0).Take(30).ToList());
     }
     public IEnumerable<Row> Rows(Sheet sh) {
+        if(csv) { foreach(Row line in CsvRows()) yield return line; yield break; }
         using(XmlReader reader=Read(sh.Path)) {
             int last=0;
             foreach(XElement el in Items(reader,"row")) {
