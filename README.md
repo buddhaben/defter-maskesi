@@ -2,6 +2,8 @@
 
 Defter Maskesi, muhasebe tabloları ve belgeler üzerinde yerel maskeleme yapan bir Windows masaüstü uygulamasıdır. Aynı firma kasası, yapay zekâ yanıtında geçen kodları özgün değerlere çevirmek için kullanılır.
 
+TaxLabs: [aligntally.com](https://aligntally.com)
+
 ## Windows için indir
 
 [Son sürümün Windows ZIP paketini indir](https://github.com/buddhaben/defter-maskesi/releases/latest/download/DefterMaskesi-TaxLabs-Windows.zip), klasöre çıkar ve içindeki `DefterMaskesi.exe` dosyasını çalıştır. Uygulamada güncelleme bildirimlerini kullanmak için **Hakkında ve yardım** bölümündeki yayın deposuna `buddhaben/defter-maskesi` yaz.
