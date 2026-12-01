@@ -47,7 +47,7 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
               <Border Background="#E0EEE4" Width="58" Height="58" CornerRadius="14" HorizontalAlignment="Center"><Path Data="M2,1 L17,1 24,8 24,29 2,29 Z M17,1 L17,9 24,9 M7,15 L18,15 M7,20 L16,20" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#32705A" StrokeThickness="1.7"/></Border>
               <TextBlock Text="Dosyanızı buraya sürükleyin" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,4"/>
-              <TextBlock Text="Excel (.xlsx), Word (.docx), metin içeren PDF, TXT veya Markdown" Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
+              <TextBlock Text="Excel (.xlsx), CSV, Word (.docx), metin içeren PDF, TXT veya Markdown" Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
               <Button x:Name="PickFirst" Content="Bilgisayardan dosya seç" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,17,0,0"/>
             </StackPanel>
           </Grid>

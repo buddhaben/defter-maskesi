@@ -79,7 +79,7 @@ internal sealed class HelpCenter {
         panel.Children.Add(Text("Muhasebe belgelerindeki hassas bilgileri yapay zekâ ile çalışmadan önce bilgisayarınızda kodlayın. Gelen rapordaki kodları aynı firma kasasıyla çözümleyebilirsiniz."));
         panel.Children.Add(Text("Nasıl kullanılır?",18));
         panel.Children.Add(Text("1. Bir firma kasası oluşturun veya mevcut kasayı açın. Eşleştirmeler bu Windows hesabına bağlıdır."));
-        panel.Children.Add(Text("2. Dosyanızı açın. Excel’de sütun kurallarını, Word ve PDF’de metin önizlemesini inceleyin. Gereken kişi ve firma adlarını seçip maskeleyin."));
+        panel.Children.Add(Text("2. Dosyanızı açın. Excel ve CSV’de sütun kurallarını, Word ve PDF’de metin önizlemesini inceleyin. Gereken kişi ve firma adlarını seçip maskeleyin."));
         panel.Children.Add(Text("3. Maskeli kopyayı kaydedin ve paylaşmadan önce kontrol edin. Kaynak biçiminde kayıt, desteklenen düzen öğelerini korur. Yeni bir belge için + Yeni çalışma düğmesini kullanın."));
         panel.Children.Add(Text("4. Rapor çözümle ekranına yanıtı yapıştırın veya dosyayı seçin. Kodların yanıt içinde yer alması gerekir; küçük harfe çevrilmiş ya da ek almış kodlar da çözülür."));
         panel.Children.Add(Text("5. Kasa bu Windows hesabına bağlıdır. Bilgisayar değişirse ya da Windows yeniden kurulursa raporları çözebilmek için Yedekle düğmesiyle parolalı yedek alın ve güvenli bir yerde saklayın."));

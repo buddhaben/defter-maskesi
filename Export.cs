@@ -42,6 +42,10 @@ internal sealed partial class Book {
         if(String.Equals(Path.GetFullPath(output),FilePath,StringComparison.OrdinalIgnoreCase)) throw new IOException("Yeni bir çıktı dosyası seçin.");
         var sheets=Sheets.Where(s=>s.Include).ToList();
         if(sheets.Count==0) throw new InvalidOperationException("En az bir sayfayı aktarıma dahil edin.");
+        AmountNotice="";
+        if(String.Equals(Path.GetExtension(output),".csv",StringComparison.OrdinalIgnoreCase)) return ExportCsv(output,vault);
+        // CSV kaynağında korunacak hücre düzeni yoktur; Excel çıktısı düz tablo olarak yazılır.
+        layout=layout && !csv;
         int rows=0;
         int maskedAmounts=0;
         var locations=new List<string>();
@@ -79,12 +83,12 @@ internal sealed partial class Book {
                         foreach(Row r in Rows(sh)) {
                             if(r.Index<=sh.Header || r.Cells.Count==0) continue;
                             int dest=r.Index-sh.Header+1;
-                            if(dest>1048576) throw new InvalidDataException("Bu sayfada başlık için boş satır yok. Başlık satırını seçin.");
+                            if(dest>1048576) throw new InvalidDataException(csv?"Excel en çok 1.048.576 satır alır. Bu tabloyu CSV olarak kaydedin.":"Bu sayfada başlık için boş satır yok. Başlık satırını seçin.");
                             w.WriteStartElement("row",Main);w.WriteAttributeString("r",dest.ToString(CultureInfo.InvariantCulture));
                             foreach(var pair in r.Cells) {
                                 try {
                                     string rule=columns[pair.Key].Rule;
-                                    Value result=vault.Apply(pair.Value,rule);
+                                    Value result=Shared(vault,pair.Value,rule);
                                     if(rule==Rules.Amount && result!=null && result.Masked){
                                         maskedAmounts++;
                                         if(locations.Count<3) locations.Add(sh.Name+"!"+Letter(pair.Key)+r.Index);

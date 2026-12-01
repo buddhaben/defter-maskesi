@@ -192,7 +192,7 @@ internal static class Reports {
     public static string Read(string path) {
         string ext=Path.GetExtension(path).ToLowerInvariant();
         if(ext==".pdf") return LocalPdf.Read(path);
-        if(ext==".txt" || ext==".md") {
+        if(ext==".txt" || ext==".md" || ext==".csv") {
             try {return File.ReadAllText(path,new UTF8Encoding(false,true));}
             catch(DecoderFallbackException){return File.ReadAllText(path,Encoding.GetEncoding(1254));}
         }
@@ -206,7 +206,7 @@ internal static class Reports {
             }
             return result.ToString();
         }
-        throw new InvalidDataException("XLSX, DOCX, PDF, TXT veya MD dosyası seçin.");
+        throw new InvalidDataException("XLSX, CSV, DOCX, PDF, TXT veya MD dosyası seçin.");
     }
 }
 }
