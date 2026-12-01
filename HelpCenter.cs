@@ -15,13 +15,27 @@ using System.Windows.Controls;
 namespace Defter {
 internal sealed class HelpCenter {
     readonly Window owner;
-    string repo="";
+    internal const string DefaultRepository="buddhaben/defter-maskesi";
+    string repo;
     bool autoCheck;
     static readonly Version current=Assembly.GetExecutingAssembly().GetName().Version;
     static readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TaxLabs","DefterMaskesi","updates.xml");
     public HelpCenter(Window view){
         owner=view;
-        try{if(File.Exists(config)){var x=XElement.Load(config);repo=Repository((string)x.Attribute("repo")??"");autoCheck=(bool?)x.Attribute("onStart")??false;}}catch{repo="";autoCheck=false;}
+        ReadSettings(config,out repo,out autoCheck);
+    }
+    // Yayın deposu hazır gelir; kullanıcının depo adını bilmesi gerekmez. Açılış denetimi ise kullanıcı açmadıkça kapalıdır,
+    // yani uygulama kendiliğinden ağa çıkmaz. Ayar dosyası yoksa, bozuksa ya da depo boş kaydedilmişse varsayılan kullanılır.
+    internal static void ReadSettings(string file,out string repository,out bool onStart){
+        repository=DefaultRepository;onStart=false;
+        try{
+            if(!File.Exists(file))return;
+            var x=XElement.Load(file);
+            string saved=Repository((string)x.Attribute("repo")??"");
+            bool start=(bool?)x.Attribute("onStart")??false;
+            if(saved.Length>0)repository=saved;
+            onStart=start;
+        }catch{repository=DefaultRepository;onStart=false;}
     }
     internal static string Repository(string input){
         string s=input.Trim().TrimEnd('/');
@@ -70,7 +84,7 @@ internal sealed class HelpCenter {
         panel.Children.Add(Text("4. Rapor çözümle ekranına yanıtı yapıştırın veya dosyayı seçin. Kodların yanıt içinde yer alması gerekir; küçük harfe çevrilmiş ya da ek almış kodlar da çözülür."));
         panel.Children.Add(Text("5. Kasa bu Windows hesabına bağlıdır. Bilgisayar değişirse ya da Windows yeniden kurulursa raporları çözebilmek için Yedekle düğmesiyle parolalı yedek alın ve güvenli bir yerde saklayın."));
         panel.Children.Add(Text("Sürüm bildirimleri",18));
-        panel.Children.Add(Text("Yayıncının herkese açık GitHub deposunu girin. Denetim yalnızca sürüm bilgisini sorgular."));
+        panel.Children.Add(Text("Yayın deposu hazır gelir. Yeni sürümleri öğrenmek için Şimdi denetle düğmesine basın ya da açılış denetimini işaretleyip ayarları kaydedin. Denetim yalnızca sürüm bilgisini sorgular."));
         var box=new TextBox{Text=repo,Padding=new Thickness(5),ToolTip="Örnek: sahip/depo"};panel.Children.Add(box);
         var check=new CheckBox{Content="Uygulama açıldığında güncellemeleri denetle",IsChecked=autoCheck,Margin=new Thickness(0,8,0,4)};panel.Children.Add(check);
         var status=Text("");var buttons=new WrapPanel();panel.Children.Add(buttons);panel.Children.Add(status);

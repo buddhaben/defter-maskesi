@@ -12,6 +12,7 @@ $app = Join-Path $release 'DefterMaskesi.exe'
 & $compiler /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe "/out:$app" "/win32icon:$icon" "/resource:$layout,Workspace.xaml" "/resource:$logo,TaxLabs.png" @references @sources
 if ($LASTEXITCODE -ne 0) { throw 'Derleme tamamlanamadi.' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'vendor\pdfium.dll') -Destination $release -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Destination $release -Force
 $notices = Join-Path $release 'PDFium-licenses'
 $null = New-Item -ItemType Directory -Path $notices -Force
 Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'vendor\PDFium-licenses') -File | Copy-Item -Destination $notices -Force
